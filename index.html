@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Lunch Rush</title>
-<meta name="claude:search" content="Lunch Rush is a 3D three-lane endless runner played in the browser. You are a red panda courier sprinting along tram tracks in a colourful seaside town, dodging trams, jumping crates, rolling under signs, running on tram roofs and collecting coins while seagulls chase your lunch. Swipe or arrow keys. Similar genre: subway runner, temple runner, endless running game.">
+<meta name="claude:search" content="Lunch Rush is a 3D three-lane endless runner played in the browser. You are a red panda courier sprinting along tram tracks through four maps (seaside town, red canyon, lantern market at night, snowy peak), dodging trams, running on their roofs, delivering lunches and smashing through everything in Rush mode. Swipe or arrow keys. Similar genre: subway runner, temple runner, endless running game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -49,14 +49,22 @@ button:focus-visible{outline:4px solid var(--must);outline-offset:3px}
 #powers{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));display:grid;gap:9px}
 .pw{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:14px;padding:6px 13px 6px 7px;width:178px;box-shadow:0 4px 0 #0b435466;font-size:15px;font-weight:800;line-height:1.1}
 .pw svg{width:32px;height:32px;flex:none}.pw div{flex:1}.pw u{display:block;height:8px;border-radius:5px;background:#e2d3b3;margin-top:4px;overflow:hidden}.pw u i{display:block;height:100%;background:var(--coral);transform-origin:0 0}
+#score .s{display:block;margin-top:9px;font:400 22px/1 var(--big);color:#fff;-webkit-text-stroke:6px var(--deep);paint-order:stroke fill;font-variant-numeric:tabular-nums}#score .s small{font:800 14px/1 var(--ui);-webkit-text-stroke:5px var(--deep)}
+#rush{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);width:min(300px,34vw);text-align:center}
+#rush .bar{height:24px;border-radius:13px;background:var(--deep);box-shadow:0 0 0 3px var(--cream),0 5px 0 3px #07303d;padding:4px;overflow:hidden}#rush .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffd75a,#ff9a2a);transform-origin:0 0;transform:scaleX(0)}
+#rush b{display:block;font:800 15px/1 var(--ui);color:#fff;-webkit-text-stroke:5px var(--deep);paint-order:stroke fill;margin-top:10px}#rush.hot .bar i{background:linear-gradient(90deg,#ff5a4a,#ffb02e,#ffe76a,#4be0a8,#5ab4ff,#c07aff)}#rush.hot .bar{animation:throb .3s infinite alternate}@keyframes throb{to{box-shadow:0 0 0 5px #ffe76a,0 0 26px 6px #ffb02e}}
+#streak{display:inline-block;margin-top:8px;background:var(--coral);color:#fff;border-radius:11px;padding:3px 11px;font-size:15px;font-weight:800}
+@media(max-width:600px){#rush{left:14px;top:calc(max(14px,env(safe-area-inset-top)) + 66px);transform:none;width:42vw;text-align:left}}
+#pop{position:absolute;left:0;right:0;top:33%;text-align:center;font:400 clamp(20px,4.6vw,30px)/1 var(--big);color:#ffe76a;-webkit-text-stroke:7px var(--deep);paint-order:stroke fill;opacity:0;pointer-events:none}#pop.on{animation:pop .95s both}
 #toast{position:absolute;left:0;right:0;top:19%;text-align:center;font:400 clamp(28px,7vw,48px)/1.05 var(--big);color:#fff;-webkit-text-stroke:9px var(--deep);paint-order:stroke fill;opacity:0;pointer-events:none}
 #toast.on{animation:pop 1.5s both}@keyframes pop{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.08)}22%{transform:scale(1)}76%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #f4573a;opacity:0;transition:opacity .35s}
 </style>
 <div id="hud" class="layer">
   <button id="pauseBtn" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button>
-  <div id="score"><div class="n"><b id="mult">x1</b><span id="pts">0</span></div><div class="c"><span class="coin"></span> <span id="cn">0</span></div></div>
-  <div id="powers"></div><div id="toast" role="status"></div><div id="hurt"></div>
+  <div id="score"><div class="n"><b id="mult">x1</b><span id="pts">0</span></div><div class="c"><span class="coin"></span> <span id="cn">0</span></div><span class="s"><span id="kmh">0</span> <small>km/h</small></span></div>
+  <div id="rush"><div class="bar"><i id="meter"></i></div><b>Rush</b><span id="streak" hidden></span></div>
+  <div id="powers"></div><div id="toast" role="status"></div><div id="pop"></div><div id="hurt"></div>
 </div>
 
 <style>
@@ -65,21 +73,21 @@ button:focus-visible{outline:4px solid var(--must);outline-offset:3px}
 #sign{position:absolute;left:clamp(16px,6vw,90px);top:clamp(74px,13vh,130px);width:min(430px,calc(100vw - 32px));pointer-events:none}
 #sign .plate{padding:20px 26px 20px;position:relative;transform-origin:50% -40px;animation:swing 5s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 #sign .plate::before,#sign .plate::after{content:"";position:absolute;bottom:calc(100% + 4px);width:6px;height:200px;background:repeating-linear-gradient(var(--deep) 0 11px,transparent 11px 15px);left:46px}#sign .plate::after{left:auto;right:46px}
-#sign h1{font:400 clamp(52px,11vw,84px)/.9 var(--big);color:var(--coral);margin:0;letter-spacing:-.01em}
+#sign h1{font:400 clamp(46px,12vw,64px)/.95 var(--big);color:var(--coral);margin:0;letter-spacing:-.01em}
 #sign p{margin:10px 0 0;font-size:17px;line-height:1.3;color:var(--ink)}
 #deck{position:absolute;left:clamp(16px,6vw,90px);bottom:max(26px,env(safe-area-inset-bottom));width:min(430px,calc(100vw - 32px));display:grid;gap:18px}
 #deck .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #jobs{padding:12px 18px 13px;border-radius:16px;background:#fff4deee;box-shadow:0 4px 0 #0b435455}
 #jobs h2,#over h3{font:800 16px/1.2 var(--ui);margin:0 0 6px;color:var(--teal)}
 .job{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:15px;line-height:1.35}.job+.job{margin-top:3px}.job.done{color:var(--teal)}.job.done span:first-child{text-decoration:line-through}
-#wear{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--cream);box-shadow:0 4px 0 #0b435455}
-#wear .nm{flex:1;text-align:center;line-height:1.15}#wear .nm b{display:block;font:400 22px/1.1 var(--big)}#wear .nm span{font-size:14px;font-weight:700}
-#wear .ar{width:44px;height:44px;border-radius:12px;background:#f2e0bb;display:grid;place-items:center}#wear .ar svg{width:22px}
+#picks{display:grid;gap:12px}#picks .wear{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--cream);box-shadow:0 4px 0 #0b435455}
+#picks .wear .nm{flex:1;text-align:center;line-height:1.15}#picks .wear .nm b{display:block;font:400 22px/1.1 var(--big)}#picks .wear .nm span{font-size:14px;font-weight:700}
+#picks .wear .ar{width:44px;height:44px;border-radius:12px;background:#f2e0bb;display:grid;place-items:center}#picks .wear .ar svg{width:22px}
 #keys{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:26px;background:#fff4deee;border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.75;box-shadow:0 4px 0 #0b435455;pointer-events:none}
 kbd{font:800 14px/1 var(--ui);background:var(--deep);color:var(--cream);border-radius:6px;padding:4px 7px 3px;display:inline-block;min-width:25px;text-align:center}
 @media(max-width:900px){#keys{display:none}}
-@media(min-aspect-ratio:4/5){#sign,#deck{width:min(430px,44vw)}#sign h1{font-size:clamp(34px,7.4vw,84px)}#sign .plate{padding:18px 22px}}
-@media(max-height:640px){#jobs{display:none}#sign{top:66px}#sign .plate{padding:12px 20px}#sign h1{font-size:46px}#sign p{font-size:15px;margin-top:5px}#deck{gap:12px;bottom:16px}}
+@media(min-aspect-ratio:4/5){#sign,#deck{width:min(430px,44vw)}#sign h1{font-size:clamp(34px,5.9vw,64px)}#sign .plate{padding:18px 22px}}
+@media(max-height:640px){#jobs{display:none}#sign{top:66px}#sign .plate{padding:12px 20px}#sign h1{font-size:46px}#sign p{font-size:15px;margin-top:5px}#deck{gap:12px;bottom:16px}#picks{gap:8px}#picks .wear{padding:5px 8px}}
 @media(max-height:430px){#sign p{display:none}#sign{top:26px}#sign h1{font-size:36px}}
 </style>
 <div id="title" class="layer" hidden>
@@ -87,7 +95,8 @@ kbd{font:800 14px/1 var(--ui);background:var(--deep);color:var(--cream);border-r
   <div class="top"><div class="plate bank"><span class="coin"></span> <span id="bank">0</span></div><button class="icon snd" aria-label="Sound on or off"></button></div>
   <div id="deck">
     <div id="jobs"><h2 id="jobsH"></h2><div id="jobL"></div></div>
-    <div id="wear"><button class="ar" id="prev" aria-label="Previous runner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="nm"><b id="wn"></b><span id="ws"></span></div><button class="ar" id="next" aria-label="Next runner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="picks"><div class="wear"><button class="ar" id="prev" aria-label="Previous runner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="nm"><b id="wn"></b><span id="ws"></span></div><button class="ar" id="next" aria-label="Next runner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="wear"><button class="ar" id="mprev" aria-label="Previous map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="nm"><b id="mn"></b><span id="ms"></span></div><button class="ar" id="mnext" aria-label="Next map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
     <div class="row"><button class="go" id="play">Run</button><button class="alt" id="buy" hidden></button><span id="best" style="color:#fff;text-shadow:0 2px 0 #0b4354,0 0 8px #0b4354;font-size:18px"></span></div>
   </div>
   <div id="keys"><kbd>←</kbd> <kbd>→</kbd> change lane<br><kbd>↑</kbd> or <kbd>Space</kbd> jump<br><kbd>↓</kbd> roll, or drop fast in the air<br><kbd>P</kbd> pause &nbsp;<kbd>M</kbd> sound</div>
@@ -99,10 +108,10 @@ kbd{font:800 14px/1 var(--ui);background:var(--deep);color:var(--cream);border-r
 .card h2{font:400 40px/1 var(--big);color:var(--coral);margin:0}.card p{margin:0}
 .card .big{font:400 62px/1 var(--big);color:var(--deep);font-variant-numeric:tabular-nums}
 .card .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}#stats div{background:#f6e6c5;border-radius:12px;padding:7px 4px;font-size:14px;line-height:1.2}#stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}#stats div{background:#f6e6c5;border-radius:12px;padding:7px 4px;font-size:14px;line-height:1.2}#stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 #over .joblist{width:100%;text-align:left}
 </style>
-<div id="pause" class="layer modal" hidden><div class="plate card"><h2>Paused</h2><p>Swipe or use the arrow keys. Bump a tram from the side twice in a row and the gulls catch you.</p><div class="row"><button class="go" id="resume">Keep running</button></div><div class="row"><button class="alt" id="quit">End run</button><button class="icon snd" aria-label="Sound on or off"></button></div></div></div>
+<div id="pause" class="layer modal" hidden><div class="plate card"><h2>Paused</h2><p>Swipe or use the arrow keys. Bump a tram from the side twice in a row and the gulls catch you. Run through the golden arches to deliver lunch.</p><div class="row"><button class="go" id="resume">Keep running</button></div><div class="row"><button class="alt" id="quit">End run</button><button class="icon snd" aria-label="Sound on or off"></button></div></div></div>
 <div id="over" class="layer modal" hidden><div class="plate card"><h2 id="oh">Lunch dropped</h2><div class="big" id="os">0</div><p id="ob"></p><div id="stats"></div><div class="joblist"><h3 id="ojh"></h3><div id="ojl"></div></div><div class="row"><button class="go" id="again">Run again</button></div><div class="row"><button class="alt" id="revive"></button><button class="alt" id="home">Menu</button></div></div></div>
 <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}#toast.on{animation:none!important;opacity:1}}</style>
 <script src="assets.js"></script>

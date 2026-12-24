@@ -15,6 +15,7 @@ def material(name,color=None,rough=.7,metal=0.,emit=0.):
     if color is None:
         a=nt.nodes.new('ShaderNodeVertexColor'); a.layer_name='Col'; a.location=(-300,200)
         nt.links.new(a.outputs['Color'],b.inputs['Base Color'])
+        if name=='Neon': nt.links.new(a.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=1.2
     else:
         b.inputs['Base Color'].default_value=lin(color); m.diffuse_color=lin(color)
     if emit:
@@ -124,6 +125,35 @@ class Build:
         for f in s.bm.faces:
             for l in f.loops:
                 k=max(0,min(1,(l.vert.co.z-z0)/(z1-z0))); k=lo+(1-lo)*k; c=l[s.col]; l[s.col]=(c[0]*k,c[1]*k,c[2]*k,1)
+        return s
+    def split(s,limit=1.7):
+        """cut long edges so baked shading has points to live on"""
+        for _ in range(4):
+            e=[e for e in s.bm.edges if e.calc_length()>limit and len(e.link_faces)==2]
+            if not e: break
+            bmesh.ops.subdivide_edges(s.bm,edges=e,cuts=1,use_grid_fill=True)
+        return s
+    def ao(s,reach=1.5,rays=22,ground=True,lo=.40):
+        """bake ambient occlusion into the vertex colours: soft shade under sills, awnings and wheels"""
+        import random; from mathutils.bvhtree import BVHTree
+        s.bm.normal_update(); T=BVHTree.FromBMesh(s.bm); Q=random.Random(1); D=[]
+        for i in range(rays):
+            z=math.sqrt(1-(i+.5)/rays); a=i*2.39996; r=math.sqrt(1-z*z); D.append((r*math.cos(a),r*math.sin(a),z))
+        skip={i for i,m in enumerate(s.mats) if m in('Glass','Glow','Neon')}; memo={}
+        for f in s.bm.faces:
+            if f.material_index in skip: continue
+            c=f.calc_center_median()
+            for l in f.loops:
+                v=l.vert; n=v.normal if all(e.smooth for e in v.link_edges) else f.normal
+                k=(v.index,round(n.x,1),round(n.y,1),round(n.z,1)); o=memo.get(k)
+                if o is None:
+                    p=v.co.lerp(c,.06)+n*.012; t=n.orthogonal().normalized(); b=n.cross(t); h=0
+                    for x,y,z in D:
+                        d=t*x+b*y+n*z; hit=T.ray_cast(p,d,reach)[3]
+                        if ground and d.z<-1e-3 and p.z>0: g=p.z/-d.z; hit=g if hit is None else min(hit,g)
+                        if hit is not None and hit<reach: h+=(1-hit/reach)
+                    o=memo[k]=max(lo,1-1.15*h/rays)
+                q=l[s.col]; l[s.col]=(q[0]*o**.92,q[1]*o,q[2]*o**.90,1)
         return s
     def done(s,coll,loc=(0,0,0),weighted=True):
         me=bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free()

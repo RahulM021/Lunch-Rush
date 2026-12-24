@@ -5,7 +5,7 @@ CREAM='#fff1d9';CORAL='#ff6a4d';TEAL='#12a8a2';DEEP='#0c5f70';MUST='#ffbf2b';PIN
 STONE='#e2cfae';STONE2='#cdb691';PAVE='#c9b795';PAVE2='#bba783';RAIL='#8b94a3';WOOD='#a8693d';WOOD2='#8a5230';DARK='#2b2a3a';LEAF='#3f9b4f';LEAF2='#6cbf4b';WHITE='#ffffff';SKY='#8fd8ee';NAVY='#24406e'
 def mats():
     material('Palette',rough=.72); material('Paint',rough=.32); material('Glass','#2f6c86',rough=.12)
-    material('Glow','#ffe3a3',rough=.4,emit=1.0); material('Gold','#ffc21f',rough=.25,metal=.35); material('Chrome','#dfe7ee',rough=.22,metal=.8)
+    material('Glow','#ffe3a3',rough=.4,emit=1.0); material('Neon',rough=.5); material('Gold','#ffc21f',rough=.25,metal=.35); material('Chrome','#dfe7ee',rough=.22,metal=.8)
 
 # ---------------------------------------------------------------- trams
 def tram(c,name,body,trim,stripe,loc):
@@ -38,7 +38,7 @@ def tram(c,name,body,trim,stripe,loc):
     b.box((W-.3,L-.6,.28),(0,Y,.24),DARK,mat='Palette')
     for y in(1.6,3.2,8.8,10.4):
         for s in(-1,1): b.cyl(.27,.12,(s*.72,y,.28),'#4b4a5c',rot=(0,90,0),seg=16,mat='Palette'); b.cyl(.12,.14,(s*.72,y,.28),RAIL,rot=(0,90,0),seg=10,mat='Palette')
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 
 def flatcar(c,loc):
     """cargo wagon, same roof height as the trams, loaded with crates"""
@@ -57,7 +57,7 @@ def flatcar(c,loc):
             b.cyl(.42,.05,(s*1.05,y,1.86),tr,rot=(0,90,0),seg=22); b.ball((.03,.27,.18),(s*1.075,y,1.92),MUST if col!=MUST else WHITE,u=12,v=8); b.box((.04,.54,.06),(s*1.075,y,1.70),DARK)
         b.box((1.7,3.4,.05),(0,y,H-.005),STONE2)
         for k in range(4): b.box((1.6,.1,.03),(0,y-1.3+k*.87,H+.02),PAVE2)
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 
 def ramp(c,loc):
     b=Build('Ramp'); L=5.2;H=2.9                    # climbs from y=-L to y=0
@@ -71,7 +71,7 @@ def ramp(c,loc):
         for y in(-.15,-1.5,-2.9): z=.09+(H-.09)*(1+y/L); b.box((.13,.13,z-.1),(s*.9,y,z/2-.05),WOOD2)
         b.box((.08,2.3,.10),(s*.9,-1.1,1.0),WOOD2,rot=(28,0,0))
     b.box((1.8,.1,.14),(0,-.15,1.4),WOOD2)
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 
 # ---------------------------------------------------------------- obstacles
 def barrier_low(c,loc):
@@ -83,7 +83,7 @@ def barrier_low(c,loc):
         b.box((2.0,.09,h),(0,0,z),WHITE,bevel=.02,mat='Paint')
         for k in range(5):
             x=-.8+k*.4; u=h/2-.006; b.prism([(x-.17,z-u),(x+.03,z-u),(x+.17,z+u),(x-.03,z+u)],.105,(0,0,0),CORAL,mat='Paint')
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 def crates(c,loc):
     b=Build('Crates')           # also a jump, market flavour
     R=random.Random(4)
@@ -98,7 +98,7 @@ def crates(c,loc):
         for i in range(4):
             for j in range(3): b.ico(.135,(x-.33+i*.22,-.21+j*.21,.70+R.uniform(-.02,.05)),fr,sub=1); 
         for i in range(3): b.ico(.135,(x-.22+i*.22,R.uniform(-.1,.1),.84),fr,sub=1); b.box((.02,.02,.05),(x-.22+i*.22,0,.97),LEAF)
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 def barrier_high(c,loc):
     b=Build('BarrierHigh')      # roll under it: a hanging shop sign on posts
     for s in(-1,1):
@@ -111,7 +111,7 @@ def barrier_high(c,loc):
         b.prism([(-.42,1.66),(.42,1.66),(.30,1.36),(-.30,1.36)],.05,(0,y,0),CORAL,mat='Paint'); b.box((1.0,.06,.07),(0,y,1.68),DARK,bevel=.01)
         for x in(-.22,0,.22): b.tube([(x,y,1.77),(x+.05,y,1.84),(x-.03,y,1.91),(x+.02,y,1.98)],.024,TEAL,seg=6)
         for x in(-.7,.7): b.prism([(x-.12,1.62),(x+.12,1.62),(x,1.42)],.05,(0,y,0),CORAL,mat='Paint')
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 def kiosk(c,loc):
     b=Build('Kiosk')            # dodge it: a full height bun stall
     b.box((2.0,1.5,1.0),(0,.75,.52),TEAL,bevel=.05,mat='Paint'); b.box((2.14,1.64,.10),(0,.75,1.06),CREAM,bevel=.03)
@@ -126,7 +126,7 @@ def kiosk(c,loc):
         for a in range(5): b.ball((.10,.10,.075),(x+.15*math.cos(a*1.256),.6+.15*math.sin(a*1.256),1.53),CREAM,u=10,v=7)
     b.cyl(.10,.22,(.82,.45,1.22),CORAL,seg=10)
     b.ball(.10,(-.7,.35,2.2),mat='Glow',u=10,v=8); b.ball(.10,(.7,.35,2.2),mat='Glow',u=10,v=8)
-    return b.done(c,loc)
+    b.ao(1.1,16); return b.done(c,loc)
 
 # ---------------------------------------------------------------- pickups
 def pickups(c):
@@ -176,24 +176,34 @@ def kite(b,k):
     b.tube([P(0,.66,.93),P(0,0,1.0),P(0,-.66,.92)],.035*k,TEAL,seg=8)
 
 # ---------------------------------------------------------------- ground and town
-def track(c,loc):
+TOWNP=dict(base='#d3bd97',bed='#b9a07a',ties=['#94623d','#a06c44','#8b5a37'],pave=['#e0cca6','#d9c49c','#e6d4b1'],curb='#f3e6cb',walk=PAVE,tiles=['#dcc9a5','#d2bd96','#e3d2b0','#d8c39e'],ca=CORAL,cb=CREAM)
+def track(c,loc,name='Track',p=TOWNP,style='town'):
     """one 12 m slab: three pairs of rails, planted sleepers, pavements"""
-    b=Build('Track'); L=12.; R=random.Random(2)
-    b.box((8.2,L,.30),(0,L/2,-.17),'#d3bd97')
+    b=Build(name); L=12.; R=random.Random(2); gl='Paint' if style=='market' else 'Palette'
+    b.box((8.2,L,.30),(0,L/2,-.17),p['base'])
     for x in(-2.5,0,2.5):
-        b.box((1.72,L,.05),(x,L/2,-.015),'#b9a07a')
-        for i in range(16):
-            y=.375+i*.75; b.box((1.62,.30,.07),(x,y,.02),R.choice(['#94623d','#a06c44','#8b5a37']),bevel=.02)
-        for s in(-1,1):
-            b.box((.09,L,.10),(x+s*.60,L/2,.085),RAIL,mat='Chrome'); 
+        b.box((1.72,L,.05),(x,L/2,-.015),p['bed'])
+        for i in range(16): b.box((1.62,.30,.07),(x,.375+i*.75,.02),R.choice(p['ties']),bevel=.02)
+        for s in(-1,1): b.box((.09,L,.10),(x+s*.60,L/2,.085),RAIL,mat='Chrome')
     for x in(-1.25,1.25):
-        for i in range(8): b.box((.62,1.44,.05),(x,.75+i*1.5,-.005),R.choice(['#e0cca6','#d9c49c','#e6d4b1']),bevel=.02)
+        if style in('town','market'):
+            for i in range(8): b.box((.62,1.44,.05),(x,.75+i*1.5,-.005),R.choice(p['pave']),bevel=.02,mat=gl)
+        else:
+            for i in range(14): b.ico((R.uniform(.12,.26),R.uniform(.16,.4),R.uniform(.03,.07)),(x+R.uniform(-.2,.2),R.uniform(.3,11.7),.0),R.choice(p['pave']),sub=1,jit=.15)
     for s in(-1,1):
-        b.box((.32,L,.34),(s*4.18,L/2,.0),'#f3e6cb',bevel=.04)
-        b.box((4.1,L,.28),(s*6.35,L/2,.0),PAVE)
-        for i in range(8):
-            for j in range(3): b.box((1.2,1.42,.05),(s*(4.95+j*1.27),.75+i*1.5+(.0 if j%2 else .0),.145),R.choice(['#dcc9a5','#d2bd96','#e3d2b0','#d8c39e']),bevel=.02)
-        for i in range(4): b.box((.34,1.4,.02),(s*4.18,1.5+i*3,.17),CORAL if i%2 else CREAM)
+        b.box((.32,L,.34),(s*4.18,L/2,.0),p['curb'],bevel=.04); b.box((4.1,L,.28),(s*6.35,L/2,.0),p['walk'])
+        if style in('town','market'):
+            for i in range(8):
+                for j in range(3): b.box((1.2,1.42,.05),(s*(4.95+j*1.27),.75+i*1.5,.145),R.choice(p['tiles']),bevel=.02,mat=gl)
+        if style=='town':
+            for i in range(4): b.box((.34,1.4,.02),(s*4.18,1.5+i*3,.17),p['ca'] if i%2 else p['cb'])
+        if style=='market': b.box((.07,L,.05),(s*4.06,L/2,.17),p['ca'] if s<0 else p['cb'],mat='Neon')
+        if style=='canyon':
+            for i in range(17): b.ico((R.uniform(.12,.5),R.uniform(.15,.6),R.uniform(.05,.2)),(s*R.uniform(4.7,8.0),R.uniform(.5,11.5),.14),R.choice(p['tiles']),sub=1,jit=.2)
+            for i in range(6): b.box((.36,1.7,.12),(s*4.18,1+i*2,.17),R.choice(p['ties']),bevel=.03)
+        if style=='snow':
+            for i in range(13): b.ico((R.uniform(.35,.7),R.uniform(.7,1.3),R.uniform(.14,.34)),(s*R.uniform(4.25,4.5),.5+i*.92,.10),p['tiles'][i%3],sub=2,jit=.05)
+            for i in range(7): b.ico((R.uniform(.6,1.2),R.uniform(.8,1.5),R.uniform(.08,.2)),(s*R.uniform(5.4,7.8),R.uniform(1,11),.12),p['tiles'][i%3],sub=2,jit=.05)
     return b.done(c,loc)
 
 def window(b,y,z,w=.85,h=1.2,sh=None,box=False,arch=False):
@@ -267,11 +277,13 @@ def house(c,name,loc,W,floors,wall,trim,shut,roof='gable',shp=(TEAL,CORAL,CORAL)
         for k,(w,h) in enumerate(((.95,.55),(.66,.55),(.36,.55))): b.box((.34,W*w,h),(-.08,0,H+.27+k*.55),wall,bevel=.04); b.box((.42,W*w+.12,.12),(-.08,0,H+.57+k*.55),trim,bevel=.03)
         b.cyl(.30,.10,(.10,0,H+.9),trim,rot=(0,90,0),seg=18); b.cyl(.22,.13,(.10,0,H+.9),mat='Glass',rot=(0,90,0),seg=18)
         tileroof(b,D,W-.3,H+.05,1.35,TERRA,TERRA2)
-    b.shade(0,2.4,.80); return b.done(c,loc)
+    b.shade(0,2.4,.84).split(1.9).ao(1.6); return b.done(c,loc)
 
 def props(c,X):
     out=[]
-    def D(b,**k): o=b.done(c,(X[0],X[1],0),**k); X[0]+=4; return o
+    def D(b,**k):
+        if b.name not in('Cloud','Bunting','Island','Lighthouse'): b.ao(1.0,14)
+        o=b.done(c,(X[0],X[1],0),**k); X[0]+=4; return o
     b=Build('Lamp'); b.cyl(.17,.35,(0,0,.3),DEEP,r2=.11,seg=10); b.cyl(.055,3.6,(0,0,2.1),DEEP,seg=8); b.torus(.32,.035,(.32,0,3.85),DEEP,rot=(90,0,0),arc=180,seg=10,ring=6); b.ball((.2,.2,.24),(.64,0,3.62),mat='Glow',u=12,v=8); b.cyl(.24,.14,(.64,0,3.84),DEEP,r2=.06,seg=12); D(b)
     b=Build('Pole'); b.cyl(.15,.4,(0,0,.3),DARK,seg=10); b.cyl(.075,6.6,(0,0,3.4),'#44566b',seg=8); b.cyl(.045,4.6,(2.3,0,6.35),'#44566b',rot=(0,90,0),seg=6); b.tube([(.05,0,5.4),(.9,0,6.3)],.03,'#44566b',seg=5)
     b.box((.12,.12,.2),(4.2,0,6.2),CORAL); D(b)
@@ -366,7 +378,7 @@ def build(coll):
     def C(n): c=bpy.data.collections.new(n); coll.children.link(c); return c
     t=C('Trams and ramp'); tram(t,'TramTeal',TEAL,CREAM,MUST,(-3.5,0,0)); tram(t,'TramCoral',CORAL,CREAM,DEEP,(0,0,0)); tram(t,'TramMustard',MUST,CREAM,CORAL,(3.5,0,0)); flatcar(t,(7,0,0)); ramp(t,(10.5,8,0))
     o=C('Obstacles'); barrier_low(o,(-3.5,-3,0)); crates(o,(-.5,-3,0)); barrier_high(o,(2.5,-3,0)); kiosk(o,(5.5,-3,0))
-    pickups(C('Pickups')); track(C('Track'),(18,0,0))
+    pickups(C('Pickups')); track(C('Track'),(18,0,0)); import maps; maps.build(coll)
     h=C('Buildings'); y=26
     house(h,'HouseCoral',(0,y,0),6.0,2,'#ff8a70',CREAM,TEAL,'gable',(CREAM,TEAL,TEAL),balc=None,seed=1)
     house(h,'HouseCream',(0,y+9,0),7.6,2,'#fff0d2',CORAL,DEEP,'flat',(TEAL,CORAL,CORAL),balc=1,seed=2)

@@ -1,8 +1,12 @@
 # Lunch Rush
 
-A three-lane endless runner. Pip, a red panda courier, sprints through a seaside tram town with hungry gulls behind him.
+A three-lane endless runner. Pip, a red panda courier, sprints through a seaside tram town with hungry gulls behind him, then on through a tunnel to the next map.
 
 **Controls:** arrow keys or WASD (Space also jumps), or swipe on a phone. P pauses, M mutes.
+
+**Maps:** Seaside Town, Red Canyon, Lantern Market and Snow Peak. Each lasts 600 m and ends in a tunnel; pick where to start on the title screen.
+
+**Rush:** coins, deliveries and close calls fill the bar. When it is full, Pip smashes through everything for seven seconds.
 
 ## Run it
 
