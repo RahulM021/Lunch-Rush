@@ -138,7 +138,8 @@ const MAPS=[{n:'Seaside Town',street:'Track',a:'T',b:'H',cross:['Bunting',.3],po
  {n:'Red Canyon',street:'TrackCanyon',a:'C',b:'O',cross:['RockArch',.10],portal:'PortalCanyon',skin:{BarrierLow:'CanyonLow',Crates:'CanyonLow',BarrierHigh:'CanyonHigh',Kiosk:'CanyonBlock'}},
  {n:'Lantern Market',street:'TrackMarket',a:'N',b:'K',cross:['LanternLine',.5],portal:'PortalMarket',skin:{BarrierLow:'MarketLow',Crates:'MarketLow',BarrierHigh:'MarketHigh',Kiosk:'MarketBlock'}},
  {n:'Snow Peak',street:'TrackSnow',a:'V',b:'Q',cross:['FairyLights',.4],portal:'PortalSnow',skin:{BarrierLow:'SnowLow',Crates:'SnowLow',BarrierHigh:'SnowHigh',Kiosk:'SnowBlock'}}];
-for(let i=0;i<4;i++){const t=MAPS[i].street;cache['S'+i]=bake([...parts(t),...parts(t,mx(0,0,-12))],false);load(82+i*3,['Hanging the shop signs','Stacking the red rocks','Lighting the lanterns','Shovelling the snow'][i]);for(const k of[MAPS[i].a,MAPS[i].b])for(let j=0;j<COUNT[k];j++)cache[k+j]=BUILD[k](j).done();await new Promise(r=>setTimeout(r))}
+for(let i=0;i<4;i++){const t=MAPS[i].street;cache['S'+i]=bake([...parts(t),...parts(t,mx(0,0,-12))].map(([m,g])=>[m==='Paint'?'Palette':m,g]),false);  // the ground fills the screen, so it gets the cheapest material
+  load(82+i*3,['Hanging the shop signs','Stacking the red rocks','Lighting the lanterns','Shovelling the snow'][i]);for(const k of[MAPS[i].a,MAPS[i].b])for(let j=0;j<COUNT[k];j++)cache[k+j]=BUILD[k](j).done();await new Promise(r=>setTimeout(r))}
 cache.Tunnel=bake(parts('Tunnel'),false,false,[0,1,2,3,4,5].flatMap(i=>{const z=-(4+i*4),c=i%2?'#5af0e6':'#ffb050';return[[-4.1,2.9,z,1.2,c],[4.1,2.9,z,1.2,c],[-3.4,.2,z,2.6,c,1],[3.4,.2,z,2.6,c,1]]}));
 for(const m of MAPS)cache[m.portal]=bake(parts(m.portal),false,true,[[-5.9,4.4,.8,1.7,W],[5.9,4.4,.8,1.7,W]]);
 let slabs=[],slabS=0,zone={n:0},last={};
