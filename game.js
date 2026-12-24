@@ -23,7 +23,7 @@ const SL=24,STAGE=600,TUN=96;let first=0;
 const stage=s=>Math.max(0,Math.floor(s/STAGE)),inTunnel=s=>s>0&&s%STAGE>=STAGE-TUN,mapAt=s=>(first+stage(s))%4;
 const glowU={uBend:U.bend,halo:{value:.3},pool:{value:0}},rimU={value:new THREE.Color()};
 const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=1.6;
-Object.assign(sun.shadow.camera,{left:-17,right:17,top:34,bottom:-16,near:1,far:110});scene.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:27,bottom:-12,near:1,far:100});scene.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1.6);scene.add(hemi);
 // every map has a mood at its start and one at its end; a run drifts through them like one long day
 const col=h=>new THREE.Color(h);
@@ -88,7 +88,7 @@ function glowMesh(L){const P=[],C=[],T=[],K=[],I=[],k=new THREE.Color();L.forEac
 const HEAD=[[-.68,.9,.12,.95,'#ffe2a0'],[.68,.9,.12,.95,'#ffe2a0'],[0,.14,2.6,2.9,'#ffc870',1]];
 const ITEMLIGHT={TramTeal:HEAD,TramCoral:HEAD,TramMustard:HEAD,MarketBlock:[[0,1.7,.3,2.0,'#ffd9a0'],[0,.14,1.6,2.4,'#ffb870',1]],MarketHigh:[[0,1.8,0,1.9,'#ff5aa8']],MarketLow:[[0,.6,.1,1.3,'#ff6ab0']],Gate:[[0,1.7,0,2.3,'#ffd84a'],[0,.14,0,2.2,'#ffd84a',1]],Pad:[[0,.5,0,1.7,'#ffd84a']],Chili:[[0,0,0,1.1,'#ff5a2a']],Magnet:[[0,0,0,1,'#ffb0a0']],Shield:[[0,0,0,1,'#8ff0e6']],Double:[[0,0,0,1,'#ffe27a']],GliderIcon:[[0,0,0,1.1,'#ffd0a0']],LunchBox:[[0,0,0,1.1,'#ffd0a0']]};
 /** merge a list of parts into one mesh per material */
-function bake(list,cast=true,receive=true,lights){const by={};for(const[m,g]of list)(by[m]??=[]).push(g);const grp=new THREE.Group();for(const m in by){const g=by[m].length>1?BGU.mergeGeometries(by[m]):by[m][0];g.computeBoundingSphere();g.boundingSphere.radius+=9;const e=new THREE.Mesh(g,MAT[m]);e.castShadow=cast&&m!=='Glow'&&m!=='Neon';e.receiveShadow=receive&&m!=='Neon';grp.add(e)}if(lights?.length)grp.add(glowMesh(lights));return grp}
+function bake(list,cast=true,receive=true,lights){const by={};for(const[m,g]of list)(by[m]??=[]).push(g);const grp=new THREE.Group();for(const m in by){const g=by[m].length>1?BGU.mergeGeometries(by[m]):by[m][0];g.computeBoundingSphere();g.boundingSphere.radius+=5;const e=new THREE.Mesh(g,MAT[m]);e.castShadow=cast&&m!=='Glow'&&m!=='Neon';e.receiveShadow=receive&&m!=='Neon';grp.add(e)}if(lights?.length)grp.add(glowMesh(lights));return grp}
 const proto=n=>cache[n]??=bake(parts(n),true,true,ITEMLIGHT[n]);
 const pools={};const take=n=>{const o=pools[n]?.pop()||proto(n).clone();o.userData.k=n;o.visible=true;o.scale.setScalar(1);o.rotation.set(0,0,0);scene.add(o);return o};const give=o=>{scene.remove(o);(pools[o.userData.k]??=[]).push(o)};
 
@@ -106,6 +106,8 @@ class Side{constructor(){this.h=[];this.p=[];this.l=[]}
   G(...a){this.h.push(ground(...a));return this}
   // a building: drawn in full, but a plain box throws its shadow
   B(n,x,z,s=1,y=.13,far=0){const b=new THREE.Box3();for(const[,g]of this.add(this.h,n,x,y,z,0,s)){g.computeBoundingBox();b.union(g.boundingBox)}if(!far){const w=b.max.z-b.min.z-.5,h=(b.max.y-b.min.y)*.93;(this.x??=[]).push(['Shade',paint(new THREE.BoxGeometry(4.6*s,h,w),'#000').translate(x-2.4*s,y+h/2,(b.max.z+b.min.z)/2)])}return this}
+  // back-row block: seen only over the rooftops, so walls and a roof are enough
+  far(x,z,w,h,wall,roof){this.h.push(['Palette',paint(new THREE.BoxGeometry(5,h,w),wall).translate(x-2.5,h/2,z)],['Palette',paint(new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4),roof).scale(4,2,w*.76).translate(x-2.5,h+1,z)]);for(let k=0;k<(w>6?3:2);k++)for(const y of[h-1.7,h-4.3])this.h.push(['Glass',paint(new THREE.BoxGeometry(.1,1.3,.9),'#fff').translate(x+.03,y,z+(k-(w>6?1:.5))*2)]);return this}
   done(){const g=new THREE.Group();for(const c of[...bake(this.h,false).children,...bake(this.p,true).children,...(this.x?bake(this.x,true,false).children:[])])g.add(c);if(this.l.length)g.add(glowMesh(this.l));return g}}
 MAT.Shade=bend(new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
 const row=(S,list,gapW,y=.13,x=-8.7)=>{const used=list.reduce((a,h)=>a+gapW[h],0),gap=(SL-used)/list.length;let z=-gap/2;for(const h of list){S.B(h,x,z-gapW[h]/2,1,y);z-=gapW[h]+gap}};
@@ -113,7 +115,7 @@ const HW={HouseCoral:6.3,HouseCream:7.9,HousePink:6.3,HouseTeal:6.7,HouseMustard
 const TOWN=[['HouseCoral','HouseMustard','HouseTeal'],['HouseCream','HousePink','HouseSky'],['HouseTeal','HouseCream','HouseCoral'],['HouseSky','HouseMustard','HousePink'],['HouseMustard','HouseTeal','HouseSky'],['HousePink','HouseCoral','HouseCream']];
 const NIGHT=[['NightA','NightB','NightC'],['NightD','NightC','NightA'],['NightB','NightD','NightA'],['NightC','NightB','NightD']];
 const BUILD={
- T(i){const S=new Side().G('#cbb990',-40,-8.2,.13,1.8);row(S,TOWN[i],HW);TOWN[(i+3)%6].forEach((h,k)=>k<2&&S.B(h,-17.5-k*2,-6-k*12,1.12,1.2,1));S.P('Lamp',-4.75,-3).P('Lamp',-4.75,-15);
+ T(i){const S=new Side().G('#cbb990',-40,-8.2,.13,1.8);row(S,TOWN[i],HW);S.far(-17,-5,6.5,10.5+i%3*1.6,['#ff9a80','#ffe0a0','#9fdcee'][i%3],'#d9573a').far(-19,-13,7.5,13-i%2*2,['#ffb3bf','#8ed8d0','#fff0d2'][i%3],'#c14a33').far(-17,-20.5,6,11+i%2*2,['#ffcf5c','#fff0d2','#ff9a80'][i%3],'#d9573a');S.P('Lamp',-4.75,-3).P('Lamp',-4.75,-15);
   if(i%2)S.P('Tree',-5.3,-9,0,.85).P('Bench',-7.6,-19.5).P('Planter',-7.9,-1.6);else S.P('Cafe',-6.5,-8.2).P('Planter',-5,-20.5).P('Tree',-5.4,-11.6,1,.8);if(i%3===0)S.P('Pole',-4.65,-22,0,1.22);return S},
  H(i){const S=new Side().P('Railing',-8.35,-6).P('Railing',-8.35,-18).P('Lamp',-4.75,-3).P('Lamp',-4.75,-15);
   if(i===0)S.P('Palm',-6.6,-8,.5).P('Bench',-7.1,-5.2,Math.PI).P('BoatA',-14,-10,.5,1.5,-1.4).P('Palm',-6.8,-20,2.2,.9);
@@ -124,7 +126,7 @@ const BUILD={
   if(i===0)S.P('Cactus',-6.4,-6,.4,.8).P('Cactus',-5.6,-17,2.2,.6);if(i===1)S.P('Shack',-7.9,-12).P('Lamp',-4.75,-6);if(i===2)S.P('WaterTower',-6.8,-9,.3,.72).P('Cactus',-5.7,-19,1,.7);if(i===3)S.P('Shack',-7.9,-6.5).P('Cactus',-6,-15,0,.85).P('CanyonBlock',-6.6,-20.5,.5,.8);return S},
  O(i){const S=new Side().P('CanyonRim',0,0,0,1,.1);
   if(i===0)S.P('Cactus',-6.3,-7,1,.8).P('Cactus',-19,-15,0,1.6,-1.4).P('Lamp',-4.75,-17);if(i===1)S.P('WaterTower',-6.7,-14,.8,.8).P('Cactus',-15,-5,2,1.4,-1.4).P('Mesa',-52,-14,.4,.8,-2);if(i===2)S.P('Cactus',-5.9,-4,0,.65).P('CanyonBlock',-6.4,-13,-.4,.85).P('Cactus',-24,-8,1,1.9,-1.4).P('Lamp',-4.75,-20);return S},
- N(i){const S=new Side().G('#2c2550',-40,-8.2,.13,1.8);row(S,NIGHT[i],HW);NIGHT[(i+2)%4].forEach((h,k)=>k<2&&S.B(h,-17.5-k*2,-7-k*11,1.25,1.2,1));
+ N(i){const S=new Side().G('#2c2550',-40,-8.2,.13,1.8);row(S,NIGHT[i],HW);NIGHT[(i+2)%4].forEach((h,k)=>k<1&&S.B(h,-18,-13,1.25,1.2,1));
   S.P('LanternPost',-4.9,-11.8);if(i%2)S.P('StallA',-6.2,-5.4,0,.9).P('MarketBlock',-7.4,-19,Math.PI/2,.8);else S.P('StallB',-6.2,-17.6,0,.9).P('Planter',-7.7,-3.5);return S},
  K(i){const S=new Side().P('Railing',-8.35,-6).P('Railing',-8.35,-18).P('LanternPost',-4.9,-3).P('LanternPost',-4.9,-15);
   if(i===0)S.P('StallA',-6.6,-9,0,.95).P('BoatB',-14,-16,.4,1.6,-1.4);if(i===1)S.P('StallB',-6.6,-8.6,0,.95).P('StallA',-6.6,-20.4,0,.95).P('BoatA',-19,-12,-.3,1.7,-1.4);if(i===2)S.P('Tree',-6.4,-9.5,0,.85).P('Bench',-7.1,-20,Math.PI).P('BoatB',-22,-7,1,1.8,-1.4);return S},
